@@ -1,4 +1,5 @@
 import { signAttachment, storedAttachments } from "@/lib/attachment-storage";
+import { chinaDate } from "@/lib/utils";
 import { hasSalesCapabilities } from "@/lib/customer-access";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -81,9 +82,7 @@ export default async function EditRejectedOrder({
     originalExpenseNote: order.contract.originalExpenseNote,
     name: order.name,
     signingStatus: order.contract.signingStatus,
-    contractDate: order.contract.contractDate.toLocaleDateString("en-CA", {
-      timeZone: "Asia/Shanghai",
-    }),
+    createdDate: chinaDate(order.createdAt),
     signerId: order.contract.signerId,
     responsibleUserId: order.contract.responsibleUserId,
     collaboratorId: order.contract.collaboratorId,

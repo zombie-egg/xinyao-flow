@@ -64,7 +64,6 @@ export const orderFormSchema = z
     signingStatus: z.enum(["SIGNED", "PENDING_SIGNATURE"], {
       error: "请选择合同状态",
     }),
-    contractDate: z.coerce.date({ error: "请选择正确的签订日期" }),
     signerId: z.string().min(1, "请选择签订人"),
     responsibleUserId: z.string().min(1, "请选择订单负责人"),
     collaboratorId: z.string().min(1, "请选择订单协同人"),

@@ -50,7 +50,7 @@ export type OrderFormInitial = {
   originalExpenseNote: string | null;
   name: string;
   signingStatus: "SIGNED" | "PENDING_SIGNATURE";
-  contractDate: string;
+  createdDate: string;
   signerId: string | null;
   responsibleUserId: string | null;
   collaboratorId: string | null;
@@ -505,13 +505,11 @@ export function NewOrderForm({
             </select>
           </label>
           <label className="text-sm">
-            <RequiredLabel>签订日期</RequiredLabel>
+            签订日期
             <Input
-              name="contractDate"
-              type="date"
-              defaultValue={initial?.contractDate || today}
-              className="mt-2"
-              required
+              value={initial?.createdDate || "保存时取订单创建日期"}
+              className="mt-2 bg-zinc-50"
+              readOnly
             />
           </label>
           <div />

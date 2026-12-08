@@ -42,7 +42,7 @@ export async function GET(
       (u.role.code === "SALES_MANAGER" &&
         order.salesUser.departmentId === u.departmentId);
     if (!allowed) throw new Error("FORBIDDEN");
-    return ok(order);
+    return ok({ ...order, contract: { ...order.contract, contractDate: order.createdAt } });
   } catch (e) {
     return apiError(e);
   }
@@ -176,7 +176,6 @@ export async function PATCH(
             adjustedNetAmount: data.adjustedNetAmount,
             expenseDetails: data.expenseDetails,
             originalExpenseNote: data.originalExpenseNote,
-            contractDate: data.contractDate,
             status: "SUBMITTED",
             ...fileData,
           },

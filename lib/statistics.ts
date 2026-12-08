@@ -22,11 +22,9 @@ export function statisticsOrderWhere({
     ...(salesUserId ? { salesUserId } : {}),
     ...(start || end
       ? {
-          contract: {
-            contractDate: {
-              ...(start ? { gte: start } : {}),
-              ...(end ? { lte: end } : {}),
-            },
+          createdAt: {
+            ...(start ? { gte: start } : {}),
+            ...(end ? { lte: end } : {}),
           },
         }
       : {}),

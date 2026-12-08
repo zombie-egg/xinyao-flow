@@ -26,17 +26,19 @@ export async function GET() {
       where = { approvalStatus: "APPROVED" as const, technicalUserId: u.id };
     else if (!u.role.code.startsWith("FINANCE") && u.role.code !== "ADMIN")
       throw new Error("FORBIDDEN");
-    return ok(
-      await db.order.findMany({
-        where,
-        include: {
-          customer: true,
-          salesUser: { select: { name: true } },
-          contract: true,
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-    );
+    const orders = await db.order.findMany({
+      where,
+      include: {
+        customer: true,
+        salesUser: { select: { name: true } },
+        contract: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return ok(orders.map(order => ({
+      ...order,
+      contract: { ...order.contract, contractDate: order.createdAt },
+    })));
   } catch (e) {
     return apiError(e);
   }
@@ -142,6 +144,7 @@ export async function POST(req: Request) {
         select: { id: true },
       });
       if (duplicateInTransaction) throw new Error("CONTRACT_NUMBER_EXISTS");
+      const createdAt = new Date();
       const contract = await tx.contract.create({
         data: {
           name: `${p.data.name}合同`,
@@ -164,7 +167,7 @@ export async function POST(req: Request) {
           adjustedNetAmount: p.data.adjustedNetAmount,
           expenseDetails: p.data.expenseDetails,
           originalExpenseNote: p.data.originalExpenseNote,
-          contractDate: p.data.contractDate,
+          contractDate: createdAt,
           ...fileData,
           status: saveDraft ? "DRAFT" : "SUBMITTED",
         },
@@ -173,6 +176,7 @@ export async function POST(req: Request) {
         data: {
           category: p.data.category,
           contractId: contract.id,
+          createdAt,
           orderNumber: contractNumber,
           customerId: customer.id,
           salesUserId: u.id,

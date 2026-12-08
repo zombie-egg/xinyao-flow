@@ -149,7 +149,6 @@ describe("订单表单", () => {
     otherExpense: fees[3],
     adjustedNetAmount: "",
     signingStatus: "SIGNED",
-    contractDate: "2026-08-31",
     signerId: "signer",
     responsibleUserId: "responsible",
     collaboratorId: "collaborator",
@@ -259,6 +258,11 @@ describe("订单表单", () => {
     });
     expect(result.success).toBe(true);
   });
+
+  it("订单表单忽略客户端传入的签订日期", () => {
+    const parsed = orderFormSchema.parse({ ...validOrder("800"), contractDate: "2027-02-28" });
+    expect(parsed).not.toHaveProperty("contractDate");
+  });
 });
 describe("客户权限与表单", () => {
   it("普通销售只能查询自己负责或协同的客户", () => {
@@ -340,14 +344,14 @@ describe("业务统计", () => {
       status: { not: "CANCELLED" },
     });
   });
-  it("日期筛选使用合同签订日期并覆盖上海自然日", () => {
+  it("日期筛选使用订单创建日期并覆盖上海自然日", () => {
     const range = statisticsDateRange("2026-08-01", "2026-08-31");
     expect(range.start?.toISOString()).toBe("2026-07-31T16:00:00.000Z");
     expect(range.end?.toISOString()).toBe("2026-08-31T15:59:59.999Z");
     expect(statisticsOrderWhere(range)).toEqual({
       approvalStatus: "APPROVED",
       status: { not: "CANCELLED" },
-      contract: { contractDate: { gte: range.start, lte: range.end } },
+      createdAt: { gte: range.start, lte: range.end },
     });
   });
 });
